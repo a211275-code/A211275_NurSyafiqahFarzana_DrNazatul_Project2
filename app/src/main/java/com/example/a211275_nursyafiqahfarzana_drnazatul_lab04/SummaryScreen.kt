@@ -14,12 +14,14 @@
  * limitations under the License.
  */
 
-package com.example.a211275_nursyafiqahfarzana_drnazatul_lab04
+package com.example.a211275_nursyafiqahfarzana_drnazatul_lab04.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material3.*
@@ -34,7 +36,6 @@ import com.example.a211275_nursyafiqahfarzana_drnazatul_lab04.data.FoodItem
 import com.example.a211275_nursyafiqahfarzana_drnazatul_lab04.data.OrderUiState
 import com.example.a211275_nursyafiqahfarzana_drnazatul_lab04.ui.components.ReceiptRow
 
-// Local fallback colors in case they aren't parsed from your theme files
 private val PrimaryBlue = Color(0xFF1E88E5)
 private val LightSurface = Color(0xFFA0A0A0).copy(alpha = 0.1f)
 
@@ -44,14 +45,21 @@ fun SummaryScreen(
     cartItemsFromDb: List<FoodItem>, // Live tracking data passed directly from Room via NavHost
     onReset: () -> Unit
 ) {
+    // Dynamically calculate the sum total of all items extracted from the local Room checkout session
+    val totalAmount = cartItemsFromDb.sumOf { it.price }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(PrimaryBlue)
-            .padding(24.dp),
+            .padding(24.dp)
+            // Added vertical scrolling to make sure long receipts don't cut off or cause interface overflows
+            .verticalScroll(rememberScrollState()),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+        verticalArrangement = Arrangement.Top
     ) {
+        Spacer(modifier = Modifier.height(20.dp))
+
         Surface(
             modifier = Modifier.size(100.dp),
             shape = CircleShape,
@@ -79,7 +87,7 @@ fun SummaryScreen(
             color = Color.White.copy(alpha = 0.8f)
         )
 
-        Spacer(modifier = Modifier.height(32.dp))
+        Spacer(modifier = Modifier.height(24.dp))
 
         Card(
             modifier = Modifier.fillMaxWidth(),
@@ -90,7 +98,8 @@ fun SummaryScreen(
                 Text(
                     text = "RECEIPT DETAILS",
                     style = MaterialTheme.typography.labelLarge,
-                    color = PrimaryBlue
+                    color = PrimaryBlue,
+                    fontWeight = FontWeight.Bold
                 )
                 HorizontalDivider(
                     modifier = Modifier.padding(vertical = 12.dp),
@@ -99,36 +108,66 @@ fun SummaryScreen(
                 )
 
                 ReceiptRow(label = "Student", value = uiState.customerName)
+                Spacer(modifier = Modifier.height(4.dp))
                 ReceiptRow(label = "Note", value = uiState.deliveryNote.ifBlank { "None" })
 
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(16.dp))
                 Text(text = "Ordered Items:", fontWeight = FontWeight.Bold, fontSize = 14.sp)
 
+                // Item List Box Container
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(vertical = 8.dp)
                         .background(LightSurface, RoundedCornerShape(12.dp))
-                        .padding(12.dp)
+                        .padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp) // Enforces clean, close spacing between rows
                 ) {
-                    // FIXED: Now loops through the genuine room database list (cartItemsFromDb)
-                    // instead of the empty uiState local list.
                     cartItemsFromDb.forEach { item ->
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(text = item.name, fontSize = 14.sp)
+                            Text(
+                                text = item.name,
+                                fontSize = 14.sp,
+                                color = Color.DarkGray,
+                                modifier = Modifier.weight(1f).padding(end = 8.dp)
+                            )
                             Text(
                                 text = String.format("RM %.2f", item.price),
                                 fontSize = 14.sp,
-                                fontWeight = FontWeight.Bold
+                                fontWeight = FontWeight.Bold,
+                                color = Color.Black
                             )
                         }
+                    }
+
+                    HorizontalDivider(
+                        modifier = Modifier.padding(vertical = 6.dp),
+                        thickness = 1.dp,
+                        color = Color(0xFFE0E0E0)
+                    )
+
+                    // Total Amount Summary Row
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(text = "Total Amount", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Color.Black)
+                        Text(
+                            text = String.format("RM %.2f", totalAmount),
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = PrimaryBlue
+                        )
                     }
                 }
 
                 Spacer(modifier = Modifier.height(24.dp))
+
                 Button(
                     onClick = onReset,
                     modifier = Modifier
@@ -137,7 +176,7 @@ fun SummaryScreen(
                     shape = RoundedCornerShape(12.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = PrimaryBlue)
                 ) {
-                    Text(text = "Back to Home", fontWeight = FontWeight.Bold)
+                    Text(text = "Back to Home", fontWeight = FontWeight.Bold, fontSize = 15.sp)
                 }
             }
         }

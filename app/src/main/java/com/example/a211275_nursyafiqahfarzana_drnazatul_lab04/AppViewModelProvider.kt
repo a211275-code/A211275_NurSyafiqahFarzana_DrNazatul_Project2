@@ -30,13 +30,15 @@ object AppViewModelProvider {
     val Factory = viewModelFactory {
         // Initializer for your primary FoodViewModel
         initializer {
+            // 1. Grab a clean reference to the core Application instance context
+            val appInstance = foodApplication()
+
+            // ✅ This structure remains perfect! It links the viewmodel directly to your working repository.
             FoodViewModel(
-                foodApplication().container.foodRepository
+                application = appInstance,
+                foodRepository = appInstance.container.foodRepository
             )
         }
-
-        // Note: If you add more ViewModels later (e.g., HistoryViewModel), 
-        // you can cleanly add their initializer blocks right here!
     }
 }
 

@@ -1,32 +1,3 @@
-/*
-
-* Copyright (C) 2023 The Android Open Source Project
-
-*
-
-* Licensed under the Apache License, Version 2.0 (the "License");
-
-* you may not use this file except in compliance with the License.
-
-* You may obtain a copy of the License at
-
-*
-
-* https://www.apache.org/licenses/LICENSE-2.0
-
-*
-
-* Unless required by applicable law or agreed to in writing, software
-
-* distributed under the License is distributed on an "AS IS" BASIS,
-
-* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-
-* See the License for the specific language governing permissions and
-
-* limitations under the License.
-
-*/
 
 
 
@@ -40,6 +11,8 @@ plugins {
 
     id("org.jetbrains.kotlin.plugin.compose")
 
+    id("com.google.gms.google-services")
+
 }
 
 
@@ -52,7 +25,7 @@ android {
 
     defaultConfig {
 
-        applicationId = "com.example.inventory"
+        applicationId = "com.example.a211275_nursyafiqahfarzana_drnazatul_lab04"
 
         minSdk = 24
 
@@ -124,7 +97,7 @@ android {
 
     }
 
-    namespace = "com.example.inventory"
+    namespace = "com.example.a211275_nursyafiqahfarzana_drnazatul_lab04"
 
 }
 
@@ -162,6 +135,16 @@ dependencies {
     implementation("androidx.room:room-ktx:2.7.0")
     testImplementation("androidx.room:room-testing:2.7.0")
 
+    // Firebase Core & Cloud Firestore
+    implementation(platform("com.google.firebase:firebase-bom:34.14.1"))
+    implementation("com.google.firebase:firebase-firestore")
+    implementation("com.google.firebase:firebase-analytics")
+    // Retrofit REST API Engine + JSON Parser
+    implementation("com.squareup.retrofit2:retrofit:2.11.0")
+    implementation("com.squareup.retrofit2:converter-gson:2.11.0")
+
+    // Hardware Sensor Integration Layer (GPS Position Provider)
+    implementation("com.google.android.gms:play-services-location:21.3.0")
 
 // Testing
 

@@ -1,38 +1,25 @@
 package com.example.a211275_nursyafiqahfarzana_drnazatul_lab04
 
-import androidx.compose.material.icons.Icons.Filled
-import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material3.CenterAlignedTopAppBar
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.example.a211275_nursyafiqahfarzana_drnazatul_lab04.ui.SummaryScreen
+import com.example.a211275_nursyafiqahfarzana_drnazatul_lab04.ui.screens.*
 
-// Defines all available screen destinations in your application
-enum class FoodScreen { Home, Cart, Checkout, Summary, Favourites, Account, History }
+enum class FoodScreen { Home, CampusCafes, Cart, Checkout, Summary, Favourites, Account, History }
 
-/**
- * Top level navigation composable that acts as the entry point for the application.
- * Formatted to match the file name: FoodAppNavigation.kt
- */
 @Composable
 fun FoodAppNavigation(
     viewModel: FoodViewModel,
     navController: NavHostController = rememberNavController()
 ) {
     val uiState by viewModel.uiState.collectAsState()
-
-
     val databaseCartItems by viewModel.databaseCartItems.collectAsState()
+    val catalogItems by viewModel.allCatalogItems.collectAsState()
 
     NavHost(
         navController = navController,
@@ -40,21 +27,40 @@ fun FoodAppNavigation(
     ) {
         composable(route = FoodScreen.Home.name) {
             Lab3FoodInterface(
-
                 cartCount = databaseCartItems.size,
                 favouriteItems = uiState.favouriteItems,
+                databaseCatalogItems = catalogItems,
+                onSearchQuerySubmitted = { query -> viewModel.updateSearchQuery(query) },
                 onAddToCart = { viewModel.addToCart(it) },
                 onToggleFavourite = { viewModel.toggleFavourite(it) },
+                onFetchNutrition = { item -> viewModel.fetchIngredientsForLocalFood(item) }, // 🌍 Connected to Open Food Facts Text Search
+                onGoToCafes = { navController.navigate(FoodScreen.CampusCafes.name) },
                 onGoToCart = { navController.navigate(FoodScreen.Cart.name) },
                 onGoToFavourites = { navController.navigate(FoodScreen.Favourites.name) },
                 onGoToAccount = { navController.navigate(FoodScreen.Account.name) }
             )
         }
 
+        composable(route = FoodScreen.CampusCafes.name) {
+            CampusCafesScreen(
+                uiState = uiState,
+                catalogItems = catalogItems,
+                onTriggerSensorScan = {
+                    viewModel.refreshUserCoordinates()
+                },
+                onFetchNutrition = { foodItem ->
+                    viewModel.fetchIngredientsForLocalFood(foodItem) // 🌍 Dynamic Open Food Facts Verification
+                },
+                onClaimFood = { foodItem ->
+                    viewModel.addToCart(foodItem)
+                },
+                onBack = { navController.popBackStack() }
+            )
+        }
+
         composable(route = FoodScreen.Cart.name) {
             CartScreen(
                 uiState = uiState,
-                // 👇 FIXED: Passes your live database collection over to the cart items list
                 cartItemsFromDb = databaseCartItems,
                 onProceed = { navController.navigate(FoodScreen.Checkout.name) },
                 onBack = { navController.popBackStack() }
@@ -86,8 +92,9 @@ fun FoodAppNavigation(
             FavouritesScreen(
                 uiState = uiState,
                 onRemoveFavourite = { viewModel.toggleFavourite(it) },
-                // 👇 FIXED: Clicking an item in Favourites now accurately targets Checkout route
-                onItemClick = { clickedItem ->
+                onItemClick = { favoriteItem ->
+                    viewModel.clearCart()
+                    viewModel.addToCart(favoriteItem)
                     navController.navigate(FoodScreen.Checkout.name)
                 },
                 onBack = { navController.popBackStack() }
@@ -109,33 +116,4 @@ fun FoodAppNavigation(
             )
         }
     }
-}
-
-/**
- * Reusable App Bar component to display custom screen headers and back button behavior.
- */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun FoodTopAppBar(
-    title: String,
-    canNavigateBack: Boolean,
-    modifier: Modifier = Modifier,
-    scrollBehavior: TopAppBarScrollBehavior? = null,
-    navigateUp: () -> Unit = {}
-) {
-    CenterAlignedTopAppBar(
-        title = { Text(title) },
-        modifier = modifier,
-        scrollBehavior = scrollBehavior,
-        navigationIcon = {
-            if (canNavigateBack) {
-                IconButton(onClick = navigateUp) {
-                    Icon(
-                        imageVector = Filled.ArrowBack,
-                        contentDescription = "Back"
-                    )
-                }
-            }
-        }
-    )
 }

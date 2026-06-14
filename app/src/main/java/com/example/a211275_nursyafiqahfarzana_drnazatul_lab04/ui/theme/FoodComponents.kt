@@ -17,45 +17,109 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.*
 import com.example.a211275_nursyafiqahfarzana_drnazatul_lab04.data.FoodItem
 import com.example.a211275_nursyafiqahfarzana_drnazatul_lab04.ui.theme.*
+import androidx.compose.ui.platform.LocalContext // ✅ Make sure this import is added!
 
 @Composable
-fun ExpandableFoodCard(item: FoodItem, onAddToCart: (FoodItem) -> Unit) {
+fun ExpandableFoodCard(
+    item: FoodItem,
+    isFavourite: Boolean,
+    onAddToCart: (FoodItem) -> Unit,
+    onToggleFavourite: (FoodItem) -> Unit,
+    onExpandCard: () -> Unit
+) {
     var expanded by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+
+    // ✅ HELPER: Looks up drawable resource files dynamically by their text string name
+    val drawableId = remember(item.imageName) {
+        val resId = context.resources.getIdentifier(
+            item.imageName,
+            "drawable",
+            context.packageName
+        )
+        // Fallback to default system gallery icon if the image resource isn't found in res/drawable
+        if (resId != 0) resId else android.R.drawable.ic_menu_gallery
+    }
 
     Card(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp)
-            .clickable { expanded = !expanded }
+            .clickable { expanded = !expanded
+                if (expanded) { onExpandCard() } }
             .animateContentSize(),
         shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(
+            containerColor = if (expanded) Color(0xFFF4F8FF) else Color.White
+        ),
         elevation = CardDefaults.cardElevation(2.dp)
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(modifier = Modifier.size(60.dp).background(LightSurface, RoundedCornerShape(8.dp)))
+
+                // ✅ UPDATED: Dynamic image box that responds directly to your Firestore text tokens!
+                Image(
+                    painter = painterResource(id = drawableId),
+                    contentDescription = item.name,
+                    modifier = Modifier
+                        .size(60.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(LightSurface),
+                    contentScale = ContentScale.Crop
+                )
 
                 Column(modifier = Modifier.padding(start = 12.dp).weight(1f)) {
-                    Text(text = item.name, fontWeight = FontWeight.Bold)
-                    // Properly displays Double values to two decimal points
-                    Text(text = "RM ${String.format("%.2f", item.price)}", color = PrimaryBlue)
+                    Text(text = item.name, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                    Text(text = "RM ${String.format("%.2f", item.price)}", color = PrimaryBlue, fontWeight = FontWeight.Medium)
                 }
 
                 Icon(
                     imageVector = if (expanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
-                    contentDescription = if (expanded) "Collapse" else "Expand"
+                    contentDescription = if (expanded) "Collapse" else "Expand",
+                    tint = Color.Gray
                 )
             }
 
+            // Technical Step: Render Edamam API details when card drops open
             AnimatedVisibility(visible = expanded) {
                 Column {
-                    HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
-                    Button(
-                        onClick = { onAddToCart(item) },
-                        modifier = Modifier.align(Alignment.End)
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp), color = Color(0xFFE5E9F0))
+
+                    Text(
+                        text = "Origin Country :",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = PrimaryBlue,
+                        modifier = Modifier.padding(bottom = 2.dp)
+                    )
+                    Text(
+                        text = item.ingredients,
+                        fontSize = 12.sp,
+                        color = Color.DarkGray,
+                        lineHeight = 16.sp,
+                        modifier = Modifier.padding(bottom = 8.dp)
+                    )
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("Add to Cart")
+                        IconButton(onClick = { onToggleFavourite(item) }) {
+                            Icon(
+                                imageVector = if (isFavourite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                                contentDescription = "Toggle Favorite",
+                                tint = if (isFavourite) Color.Red else Color.Gray
+                            )
+                        }
+
+                        Button(
+                            onClick = { onAddToCart(item) },
+                            colors = ButtonDefaults.buttonColors(containerColor = PrimaryBlue),
+                            shape = RoundedCornerShape(8.dp)
+                        ) {
+                            Text("Add to Cart", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        }
                     }
                 }
             }
@@ -63,6 +127,7 @@ fun ExpandableFoodCard(item: FoodItem, onAddToCart: (FoodItem) -> Unit) {
     }
 }
 
+// Keep your existing CategoryCircle and ReceiptRow components exactly how they are below...
 @Composable
 fun CategoryCircle(name: String, imageRes: Int) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {

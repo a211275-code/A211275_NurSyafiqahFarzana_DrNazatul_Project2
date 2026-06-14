@@ -1,5 +1,6 @@
 package com.example.a211275_nursyafiqahfarzana_drnazatul_lab04
 
+import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -37,17 +38,23 @@ fun HistoryScreen(
     onGoToCart: () -> Unit
 ) {
     val historyList = listOf(
-        HistoryItem("17 May 2026, 5:30 PM", "Cafe Kolej Pendeta Za'ba", 3.50, "Completed", "Nasi Ayam Geprek"),
+        HistoryItem("14 June 2026, 5:30 PM", "Cafe Kolej Pendeta Za'ba", 3.50, "Completed", "Nasi Ayam Geprek"),
         HistoryItem("15 May 2026, 6:00 PM", "Pusanika Food Court", 2.00, "Completed", "Roti Canai"),
         HistoryItem("11 May 2026, 4:15 PM", "Danau Golf Cafe", 5.00, "Completed", "Chicken Chop")
     )
 
     Scaffold(
         topBar = {
-            FoodTopAppBar(
-                title = "Order History",
-                canNavigateBack = true,
-                navigateUp = onBack
+            CenterAlignedTopAppBar(
+                title = { Text("Order History", fontWeight = FontWeight.Bold, fontSize = 18.sp) },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(imageVector = Icons.Default.ArrowBack, contentDescription = "Back")
+                    }
+                },
+                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
+                    containerColor = Color.White
+                )
             )
         }
     ) { padding ->
@@ -119,13 +126,15 @@ fun OrderHistoryCard(
                     onClick = {
                         val cleanedName = item.details.substringAfter("x ")
 
-                        // FIXED: Replaced TODO() with an empty string fallback to stop the crashing bug!
                         val reorderedItem = FoodItem(
                             id = item.hashCode(),
                             name = cleanedName,
                             price = item.price,
                             vendor = item.vendor,
-                            imageName = "" // 👈 Changed from TODO() to a safe empty string
+                            imageName = "",
+                            // ✅ FIXED: Added missing parameters to match the new database data class constructor layout
+                            ingredients = "Ingredients profile historical record.",
+                            isInCart = false
                         )
 
                         onAddToCart(reorderedItem)

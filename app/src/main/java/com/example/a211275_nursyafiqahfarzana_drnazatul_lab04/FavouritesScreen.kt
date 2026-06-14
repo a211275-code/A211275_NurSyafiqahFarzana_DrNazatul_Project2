@@ -1,17 +1,20 @@
 package com.example.a211275_nursyafiqahfarzana_drnazatul_lab04
 
-import androidx.compose.foundation.clickable // 👈 ADD THIS IMPORT
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.a211275_nursyafiqahfarzana_drnazatul_lab04.data.FoodItem
 import com.example.a211275_nursyafiqahfarzana_drnazatul_lab04.data.OrderUiState
 
@@ -20,15 +23,20 @@ import com.example.a211275_nursyafiqahfarzana_drnazatul_lab04.data.OrderUiState
 fun FavouritesScreen(
     uiState: OrderUiState,
     onRemoveFavourite: (FoodItem) -> Unit,
-    onItemClick: (FoodItem) -> Unit, // 👈 ADD THIS: To handle checkout navigation
+    onItemClick: (FoodItem) -> Unit, // Handles checkout navigation trees
     onBack: () -> Unit
 ) {
     Scaffold(
         topBar = {
-            FoodTopAppBar(
-                title = "My Favourites",
-                canNavigateBack = true,
-                navigateUp = onBack
+            // FIXED: Standard CenterAlignedTopAppBar implementation
+            CenterAlignedTopAppBar(
+                title = { Text("My Favourites", fontWeight = FontWeight.Bold, fontSize = 18.sp) },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(imageVector = Icons.Default.ArrowBack, contentDescription = "Back")
+                    }
+                },
+                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = Color.White)
             )
         }
     ) { p ->
@@ -45,7 +53,6 @@ fun FavouritesScreen(
                     ) { item ->
                         ListItem(
                             headlineContent = { Text(item.name) },
-                            // 👇 ADD THIS: Makes the row clickable to send you to checkout!
                             modifier = Modifier.clickable { onItemClick(item) },
                             trailingContent = {
                                 IconButton(onClick = { onRemoveFavourite(item) }) {

@@ -56,7 +56,7 @@ fun AccountScreen(onGoToHistory: () -> Unit, onBack: () -> Unit) {
             }
 
             Spacer(modifier = Modifier.height(8.dp))
-            Text(text = "User", fontSize = 22.sp, fontWeight = FontWeight.Bold)
+            Text(text = "Syafiqah", fontSize = 22.sp, fontWeight = FontWeight.Bold)
 
             Spacer(modifier = Modifier.height(24.dp))
             Text(

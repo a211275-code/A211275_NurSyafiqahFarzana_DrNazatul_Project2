@@ -20,6 +20,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 import com.example.a211275_nursyafiqahfarzana_drnazatul_lab04.data.FoodItem
 
@@ -29,20 +30,29 @@ import com.example.a211275_nursyafiqahfarzana_drnazatul_lab04.data.FoodItem
 @Dao
 interface FoodDao {
 
+    // 1. Home Menu Catalog reads EVERYTHING saved in the local database
     @Query("SELECT * from food_items ORDER BY name ASC")
     fun getAllItems(): Flow<List<FoodItem>>
+
+    // 2. Cart lists ONLY items where the student flipped the active checkout flag
+    @Query("SELECT * from food_items WHERE isInCart = 1 ORDER BY name ASC")
+    fun getCartItems(): Flow<List<FoodItem>>
 
     @Query("SELECT * from food_items WHERE id = :id")
     fun getItem(id: Int): Flow<FoodItem>
 
-    // Specify the conflict strategy as IGNORE, when the user tries to add an
-    // existing Item into the database Room ignores the conflict.
-    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    // Use REPLACE strategy so if we update an item's cart status flag, it replaces the old state
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(item: FoodItem)
 
-    @Query("DELETE from food_items WHERE id = :itemId")
-    suspend fun deleteFoodItemById(itemId: Int)
+    @Update
+    suspend fun updateItem(item: FoodItem)
 
-    @Query("DELETE from food_items")
+    // Removes an individual item from your active cart layout by flipping flag to false
+    @Query("UPDATE food_items SET isInCart = 0 WHERE id = :itemId")
+    suspend fun removeFoodItemFromCart(itemId: Int)
+
+    // ✅ FIXED BLANK HOME SCREEN BUG: Resets cart items to 0 without deleting them from the menu catalog!
+    @Query("UPDATE food_items SET isInCart = 0 WHERE isInCart = 1")
     suspend fun clearCartTable()
 }

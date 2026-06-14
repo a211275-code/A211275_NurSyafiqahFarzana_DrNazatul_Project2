@@ -19,15 +19,26 @@ package com.example.a211275_nursyafiqahfarzana_drnazatul_lab04.data
 import kotlinx.coroutines.flow.Flow
 import com.example.a211275_nursyafiqahfarzana_drnazatul_lab04.data.local.FoodDao
 
+/**
+ * Fail-safe Offline Repository handling direct local SQLite interactions.
+ */
 class OfflineFoodRepository(private val foodDao: FoodDao) : FoodRepository {
 
     override fun getAllItemsStream(): Flow<List<FoodItem>> = foodDao.getAllItems()
 
+    override fun getCartItemsStream(): Flow<List<FoodItem>> = foodDao.getCartItems()
+
     override fun getItemStream(id: Int): Flow<FoodItem?> = foodDao.getItem(id)
 
-    override suspend fun insertItem(item: FoodItem) = foodDao.insert(item)
+    override suspend fun insertItem(item: FoodItem) {
+        foodDao.insert(item)
+    }
 
-    override suspend fun deleteFoodItemById(itemId: Int) = foodDao.deleteFoodItemById(itemId)
+    override suspend fun deleteFoodItemById(id: Int) {
+        foodDao.removeFoodItemFromCart(id)
+    }
 
-    override suspend fun clearCartTable() = foodDao.clearCartTable()
+    override suspend fun clearCartTable() {
+        foodDao.clearCartTable()
+    }
 }

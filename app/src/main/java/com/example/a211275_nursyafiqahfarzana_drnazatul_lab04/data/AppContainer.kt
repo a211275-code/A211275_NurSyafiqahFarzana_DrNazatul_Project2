@@ -18,6 +18,9 @@ package com.example.a211275_nursyafiqahfarzana_drnazatul_lab04.data
 
 import android.content.Context
 import com.example.a211275_nursyafiqahfarzana_drnazatul_lab04.data.local.FoodDatabase
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 
 /**
  * App container for Dependency injection.
@@ -34,6 +37,11 @@ class AppDataContainer(private val context: Context) : AppContainer {
      * Implementation for [FoodRepository]
      */
     override val foodRepository: FoodRepository by lazy {
-        OfflineFoodRepository(FoodDatabase.getDatabase(context).foodDao())
+        OfflineFoodRepository(
+            FoodDatabase.getDatabase(
+                context,
+                CoroutineScope(SupervisorJob() + Dispatchers.IO)
+            ).foodDao()
+        )
     }
 }

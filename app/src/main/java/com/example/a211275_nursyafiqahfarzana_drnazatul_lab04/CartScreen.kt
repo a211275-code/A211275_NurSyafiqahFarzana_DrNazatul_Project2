@@ -3,10 +3,15 @@ package com.example.a211275_nursyafiqahfarzana_drnazatul_lab04
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.a211275_nursyafiqahfarzana_drnazatul_lab04.data.FoodItem
 import com.example.a211275_nursyafiqahfarzana_drnazatul_lab04.data.OrderUiState
 
@@ -14,22 +19,26 @@ import com.example.a211275_nursyafiqahfarzana_drnazatul_lab04.data.OrderUiState
 @Composable
 fun CartScreen(
     uiState: OrderUiState,
-    cartItemsFromDb: List<FoodItem>, // 👈 ADD THIS: Read live data from Room
+    cartItemsFromDb: List<FoodItem>, // Live data from Room stream
     onProceed: () -> Unit,
     onBack: () -> Unit
 ) {
     Scaffold(
         topBar = {
-            FoodTopAppBar(
-                title = "My Cart",
-                canNavigateBack = true,
-                navigateUp = onBack
+            // FIXED: Standard CenterAlignedTopAppBar implementation
+            CenterAlignedTopAppBar(
+                title = { Text("My Cart", fontWeight = FontWeight.Bold, fontSize = 18.sp) },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(imageVector = Icons.Default.ArrowBack, contentDescription = "Back")
+                    }
+                },
+                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = Color.White)
             )
         }
     ) { p ->
         Column(modifier = Modifier.padding(p).fillMaxSize().padding(16.dp)) {
             LazyColumn(modifier = Modifier.weight(1f)) {
-                // 👇 CHANGE THIS: Swap uiState.cartItems for cartItemsFromDb
                 items(
                     items = cartItemsFromDb,
                     key = { item -> item.id }
@@ -44,7 +53,6 @@ fun CartScreen(
             Button(
                 onClick = onProceed,
                 modifier = Modifier.fillMaxWidth(),
-                // 👇 CHANGE THIS: Button will light up when the DB has items
                 enabled = cartItemsFromDb.isNotEmpty()
             ) {
                 Text("Proceed to Order")
